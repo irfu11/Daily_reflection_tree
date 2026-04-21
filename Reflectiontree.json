@@ -1,0 +1,563 @@
+{
+  "meta": {
+    "title": "Daily Reflection Tree",
+    "version": "1.0.0",
+    "description": "A fully deterministic end-of-day reflection tool. No LLM at runtime. Same answers always produce the same path.",
+    "axes": [
+      "Axis 1: Locus \u2014 Victim vs Victor",
+      "Axis 2: Orientation \u2014 Contribution vs Entitlement",
+      "Axis 3: Radius \u2014 Self-Centrism vs Altrocentrism"
+    ],
+    "total_nodes": 34
+  },
+  "nodes": [
+    {
+      "id": "START",
+      "parentId": null,
+      "type": "start",
+      "text": "Good evening. You made it to the end of the day. This conversation isn't about scoring your performance \u2014 it's about understanding how you showed up. It takes about 3 minutes. Let's begin.",
+      "options": [],
+      "target": "A1_OPEN",
+      "signal": null
+    },
+    {
+      "id": "A1_OPEN",
+      "parentId": "START",
+      "type": "question",
+      "text": "If today had a texture, what would it be?",
+      "options": [
+        {
+          "label": "Smooth \u2014 things flowed, I felt in control",
+          "value": "smooth"
+        },
+        {
+          "label": "Rough \u2014 friction everywhere, nothing quite worked",
+          "value": "rough"
+        },
+        {
+          "label": "Patchy \u2014 some good, some hard",
+          "value": "patchy"
+        },
+        {
+          "label": "Heavy \u2014 I was dragging through it",
+          "value": "heavy"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A1_D1",
+      "parentId": "A1_OPEN",
+      "type": "decision",
+      "text": null,
+      "options": [
+        {
+          "condition": "answer=smooth|patchy",
+          "next": "A1_Q1_HIGH"
+        },
+        {
+          "condition": "answer=rough|heavy",
+          "next": "A1_Q1_LOW"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A1_Q1_HIGH",
+      "parentId": "A1_D1",
+      "type": "question",
+      "text": "You described today as '{A1_OPEN.answer}'. When something went well, what do you credit?",
+      "options": [
+        {
+          "label": "My preparation or effort paid off",
+          "value": "prep",
+          "signal": "axis1:internal"
+        },
+        {
+          "label": "I adapted when I had to",
+          "value": "adapt",
+          "signal": "axis1:internal"
+        },
+        {
+          "label": "Good timing \u2014 things just lined up",
+          "value": "luck",
+          "signal": "axis1:external"
+        },
+        {
+          "label": "Others stepped in at the right moment",
+          "value": "others",
+          "signal": "axis1:external"
+        }
+      ],
+      "target": "A1_Q2",
+      "signal": null
+    },
+    {
+      "id": "A1_Q1_LOW",
+      "parentId": "A1_D1",
+      "type": "question",
+      "text": "You described today as '{A1_OPEN.answer}'. When something went wrong, what was your first instinct?",
+      "options": [
+        {
+          "label": "Figure out what I could still control",
+          "value": "control",
+          "signal": "axis1:internal"
+        },
+        {
+          "label": "Push through and absorb it",
+          "value": "push",
+          "signal": "axis1:internal"
+        },
+        {
+          "label": "Feel stuck waiting for something to change",
+          "value": "stuck",
+          "signal": "axis1:external"
+        },
+        {
+          "label": "Wonder why this keeps happening to me",
+          "value": "why",
+          "signal": "axis1:external"
+        }
+      ],
+      "target": "A1_Q2",
+      "signal": null
+    },
+    {
+      "id": "A1_Q2",
+      "parentId": "A1_Q1_HIGH",
+      "type": "question",
+      "text": "Think about a specific moment today when you had to make a call \u2014 even a small one. What did you do?",
+      "options": [
+        {
+          "label": "I made the call and moved forward",
+          "value": "acted",
+          "signal": "axis1:internal"
+        },
+        {
+          "label": "I checked in with someone before deciding",
+          "value": "consulted",
+          "signal": "axis1:internal"
+        },
+        {
+          "label": "I delayed \u2014 I wasn't sure it was my place to decide",
+          "value": "delayed",
+          "signal": "axis1:external"
+        },
+        {
+          "label": "I let the situation decide for me",
+          "value": "passive",
+          "signal": "axis1:external"
+        }
+      ],
+      "target": null,
+      "signal": null,
+      "note": "This node is reached from both A1_Q1_HIGH and A1_Q1_LOW after recording their signals"
+    },
+    {
+      "id": "A1_D2",
+      "parentId": "A1_Q2",
+      "type": "decision",
+      "text": null,
+      "options": [
+        {
+          "condition": "axis1.internal >= 2",
+          "next": "A1_R_VICTOR"
+        },
+        {
+          "condition": "axis1.internal == 1 AND axis1.external == 1",
+          "next": "A1_R_DEVELOPING"
+        },
+        {
+          "condition": "axis1.external >= 2",
+          "next": "A1_R_VICTIM"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A1_R_VICTOR",
+      "parentId": "A1_D2",
+      "type": "reflection",
+      "text": "You stayed in the driver's seat today. Even when things were difficult, you kept asking 'what can I do here?' rather than 'why is this happening to me?' That orientation \u2014 toward agency rather than blame \u2014 is what makes hard days instructive instead of just exhausting.",
+      "options": [],
+      "target": "BRIDGE_1_2",
+      "signal": "axis1:dominant=internal"
+    },
+    {
+      "id": "A1_R_DEVELOPING",
+      "parentId": "A1_D2",
+      "type": "reflection",
+      "text": "Today had both \u2014 moments where you drove, and moments where the current took you. That's honest. The question worth sitting with: in the moments you felt passive, was that a real constraint or a habit? You don't have to answer now. Just notice.",
+      "options": [],
+      "target": "BRIDGE_1_2",
+      "signal": "axis1:dominant=mixed"
+    },
+    {
+      "id": "A1_R_VICTIM",
+      "parentId": "A1_D2",
+      "type": "reflection",
+      "text": "A lot of today felt like it was happening *to* you. That's a real experience \u2014 not a character flaw. But somewhere in that {A1_OPEN.answer} day, you made at least one call. Even choosing to wait is a choice. Where was your hand in today's story?",
+      "options": [],
+      "target": "BRIDGE_1_2",
+      "signal": "axis1:dominant=external"
+    },
+    {
+      "id": "BRIDGE_1_2",
+      "parentId": null,
+      "type": "bridge",
+      "text": "You've looked at how you related to what happened today. Now let's shift \u2014 from how you handled things to what you gave.",
+      "options": [],
+      "target": "A2_OPEN",
+      "signal": null
+    },
+    {
+      "id": "A2_OPEN",
+      "parentId": "BRIDGE_1_2",
+      "type": "question",
+      "text": "Think about one interaction you had today \u2014 a meeting, a message, a conversation. Which best describes it?",
+      "options": [
+        {
+          "label": "I helped someone with something, even if it wasn't my job",
+          "value": "helped",
+          "signal": "axis2:contribution"
+        },
+        {
+          "label": "I taught or shared knowledge with someone",
+          "value": "taught",
+          "signal": "axis2:contribution"
+        },
+        {
+          "label": "I felt my effort wasn't recognized or rewarded fairly",
+          "value": "unrecognized",
+          "signal": "axis2:entitlement"
+        },
+        {
+          "label": "I was focused on delivering what I owed \u2014 nothing more, nothing less",
+          "value": "transactional",
+          "signal": "axis2:entitlement"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A2_Q1",
+      "parentId": "A2_OPEN",
+      "type": "question",
+      "text": "Imagine your work today went completely unnoticed \u2014 no one thanked you, acknowledged you, or saw what you did. How would that feel?",
+      "options": [
+        {
+          "label": "Fine \u2014 I know the value of what I did",
+          "value": "fine",
+          "signal": "axis2:contribution"
+        },
+        {
+          "label": "A bit flat, but I'd move on",
+          "value": "flat",
+          "signal": "axis2:contribution"
+        },
+        {
+          "label": "Demotivating \u2014 why try if no one sees it?",
+          "value": "demotivated",
+          "signal": "axis2:entitlement"
+        },
+        {
+          "label": "Frustrated \u2014 I deserved better than that",
+          "value": "frustrated",
+          "signal": "axis2:entitlement"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A2_Q2",
+      "parentId": "A2_Q1",
+      "type": "question",
+      "text": "Did you do anything today that wasn't strictly required of you \u2014 something you chose to do because it was the right thing, not because someone asked?",
+      "options": [
+        {
+          "label": "Yes \u2014 I noticed a gap and stepped into it",
+          "value": "stepped_in",
+          "signal": "axis2:contribution"
+        },
+        {
+          "label": "Yes \u2014 I stayed late or went deeper than needed",
+          "value": "extra_effort",
+          "signal": "axis2:contribution"
+        },
+        {
+          "label": "Not really \u2014 I stayed within my lane",
+          "value": "lane",
+          "signal": "axis2:entitlement"
+        },
+        {
+          "label": "No \u2014 I felt I was already giving more than I was getting",
+          "value": "imbalanced",
+          "signal": "axis2:entitlement"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A2_D1",
+      "parentId": "A2_Q2",
+      "type": "decision",
+      "text": null,
+      "options": [
+        {
+          "condition": "axis2.contribution >= 3",
+          "next": "A2_R_CONTRIBUTION"
+        },
+        {
+          "condition": "",
+          "next": "A2_R_BALANCED"
+        },
+        {
+          "condition": "axis2.entitlement >= 3",
+          "next": "A2_R_ENTITLEMENT"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A2_R_CONTRIBUTION",
+      "parentId": "A2_D1",
+      "type": "reflection",
+      "text": "You were giving today \u2014 not transactionally, but genuinely. You did things because they mattered, not because someone was watching. That kind of contribution is what builds real trust over time, and it tends to compound in ways that are hard to see day-to-day.",
+      "options": [],
+      "target": "BRIDGE_2_3",
+      "signal": "axis2:dominant=contribution"
+    },
+    {
+      "id": "A2_R_BALANCED",
+      "parentId": "A2_D1",
+      "type": "reflection",
+      "text": "Today you held a reasonable balance \u2014 you delivered what was expected and had moments of genuine giving too. Worth noticing: the moments where you went beyond felt different from the ones where you didn't. What made the difference?",
+      "options": [],
+      "target": "BRIDGE_2_3",
+      "signal": "axis2:dominant=mixed"
+    },
+    {
+      "id": "A2_R_ENTITLEMENT",
+      "parentId": "A2_D1",
+      "type": "reflection",
+      "text": "Recognition and fairness matter \u2014 they're real needs, not vanity. But today it sounds like the ledger was open more than the hand. That's worth sitting with. Not because you were wrong to want credit \u2014 but because the need for it can quietly shape what you're willing to do.",
+      "options": [],
+      "target": "BRIDGE_2_3",
+      "signal": "axis2:dominant=entitlement"
+    },
+    {
+      "id": "BRIDGE_2_3",
+      "parentId": null,
+      "type": "bridge",
+      "text": "You've looked at what you gave today. Now one more shift \u2014 from what you gave to *who* you were aware of. How wide was your circle of concern?",
+      "options": [],
+      "target": "A3_OPEN",
+      "signal": null
+    },
+    {
+      "id": "A3_OPEN",
+      "parentId": "BRIDGE_2_3",
+      "type": "question",
+      "text": "When you think about today's biggest challenge or stressor \u2014 who came to mind?",
+      "options": [
+        {
+          "label": "Just me \u2014 it was my problem to carry",
+          "value": "self",
+          "signal": "axis3:self"
+        },
+        {
+          "label": "My team \u2014 we were all navigating it together",
+          "value": "team",
+          "signal": "axis3:others"
+        },
+        {
+          "label": "A specific person who had it harder than I did",
+          "value": "colleague",
+          "signal": "axis3:others"
+        },
+        {
+          "label": "The person we're ultimately doing this work for",
+          "value": "end_user",
+          "signal": "axis3:others"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A3_Q1",
+      "parentId": "A3_OPEN",
+      "type": "question",
+      "text": "Did you notice today if anyone around you was struggling \u2014 with their work, their mood, or something unspoken?",
+      "options": [
+        {
+          "label": "Yes \u2014 and I checked in or offered something",
+          "value": "checked_in",
+          "signal": "axis3:others"
+        },
+        {
+          "label": "Yes \u2014 I noticed, but I was too occupied to act",
+          "value": "noticed_only",
+          "signal": "axis3:self"
+        },
+        {
+          "label": "I was mostly heads-down in my own work",
+          "value": "heads_down",
+          "signal": "axis3:self"
+        },
+        {
+          "label": "Not really \u2014 I don't have a clear read on how others were doing",
+          "value": "unaware",
+          "signal": "axis3:self"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A3_Q2",
+      "parentId": "A3_Q1",
+      "type": "question",
+      "text": "When you made a decision or took action today, how far did your thinking reach?",
+      "options": [
+        {
+          "label": "I thought about my own deliverable",
+          "value": "own_work",
+          "signal": "axis3:self"
+        },
+        {
+          "label": "I thought about how it would land with someone else",
+          "value": "others_experience",
+          "signal": "axis3:others"
+        },
+        {
+          "label": "I considered the downstream effect on the team or project",
+          "value": "downstream",
+          "signal": "axis3:others"
+        },
+        {
+          "label": "I thought about the person at the end who receives this work",
+          "value": "end_impact",
+          "signal": "axis3:others"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A3_D1",
+      "parentId": "A3_Q2",
+      "type": "decision",
+      "text": null,
+      "options": [
+        {
+          "condition": "axis3.others >= 3",
+          "next": "A3_R_ALTROCENTRIC"
+        },
+        {
+          "condition": "",
+          "next": "A3_R_DEVELOPING"
+        },
+        {
+          "condition": "axis3.self >= 3",
+          "next": "A3_R_SELFCENTRIC"
+        }
+      ],
+      "target": null,
+      "signal": null
+    },
+    {
+      "id": "A3_R_ALTROCENTRIC",
+      "parentId": "A3_D1",
+      "type": "reflection",
+      "text": "Your radius was wide today \u2014 you kept others inside your frame. That's not selflessness for its own sake; it's the shift Maslow called self-transcendence: orienting toward something larger than yourself as the primary source of meaning. It tends to make the work feel less like work.",
+      "options": [],
+      "target": "SUMMARY",
+      "signal": "axis3:dominant=others"
+    },
+    {
+      "id": "A3_R_DEVELOPING",
+      "parentId": "A3_D1",
+      "type": "reflection",
+      "text": "Today you had moments where you saw past yourself \u2014 and moments where your own task or stress pulled all the attention inward. That's normal. The question is whether the outward moments were intentional or accidental. Either way, you noticed them. That's already perspective-taking.",
+      "options": [],
+      "target": "SUMMARY",
+      "signal": "axis3:dominant=mixed"
+    },
+    {
+      "id": "A3_R_SELFCENTRIC",
+      "parentId": "A3_D1",
+      "type": "reflection",
+      "text": "Today your circle was tight \u2014 focused inward on your own work, your own stress, your own deliverables. Sometimes that's exactly what's needed. But it's worth asking: was there someone just outside your frame today who you could have reached? Even a small act of noticing someone else tends to shift the weight of the day.",
+      "options": [],
+      "target": "SUMMARY",
+      "signal": "axis3:dominant=self"
+    },
+    {
+      "id": "SUMMARY",
+      "parentId": null,
+      "type": "summary",
+      "text": "Your Reflection for {date}",
+      "template": "Today you described the day as '{A1_OPEN.answer}'.\n\nOn **Agency** (Axis 1), you leaned {axis1.dominant} \u2014 {axis1.summary}.\nOn **Contribution** (Axis 2), you leaned {axis2.dominant} \u2014 {axis2.summary}.\nOn **Awareness** (Axis 3), your radius was {axis3.dominant} \u2014 {axis3.summary}.\n\n{closing_reflection}",
+      "closing_reflections": {
+        "internal+contribution+others": "You showed up fully today \u2014 owning your part, giving beyond what was owed, and keeping others in your frame. Days like this are worth remembering.",
+        "internal+contribution+self": "You had ownership and drive today. The next layer is extending some of that energy outward \u2014 to the people in the room with you.",
+        "internal+entitlement+others": "You drove hard today and kept others in view. The middle piece \u2014 contribution over credit \u2014 is the gap worth exploring tomorrow.",
+        "internal+entitlement+self": "You were in control of your work today, but the lens was largely inward. Worth asking: what would it take to give a little more, expect a little less?",
+        "mixed+contribution+others": "A day of real highs and real uncertainty. The moments of giving and awareness were genuine \u2014 carry those forward.",
+        "mixed+contribution+self": "You gave more than you kept score of today. The blind spot might be: how were others holding up while you were delivering?",
+        "mixed+entitlement+others": "You saw others clearly today, which is a real strength. The internal work is around contribution \u2014 doing for its own sake rather than for what comes back.",
+        "mixed+entitlement+self": "Today felt transactional and tight. That's okay sometimes. But if it becomes the default mode, it narrows what's possible. Notice that.",
+        "external+contribution+others": "Even on a day where the world felt like it was driving, you showed up for others and gave something. That matters more than you might realize.",
+        "external+contribution+self": "Today was heavy, but you still delivered. Tomorrow, try to steal one moment of genuine giving \u2014 not for the team, just for one person.",
+        "external+entitlement+others": "A tough day, and yet you kept some awareness of others even in it. The ownership question is the thread to pull on.",
+        "external+entitlement+self": "Today felt like a lot landed on you and not much came back. That's a hard place to be. What's one small thing you could shift tomorrow \u2014 not the big stuff, just one thing?"
+      },
+      "options": [],
+      "target": "END",
+      "signal": null
+    },
+    {
+      "id": "END",
+      "parentId": "SUMMARY",
+      "type": "end",
+      "text": "See you tomorrow.",
+      "options": [],
+      "target": null,
+      "signal": null
+    }
+  ],
+  "state_schema": {
+    "axis1": {
+      "internal": 0,
+      "external": 0,
+      "dominant": null
+    },
+    "axis2": {
+      "contribution": 0,
+      "entitlement": 0,
+      "dominant": null
+    },
+    "axis3": {
+      "others": 0,
+      "self": 0,
+      "dominant": null
+    },
+    "answers": {},
+    "date": null
+  },
+  "routing_notes": {
+    "A1_Q1_HIGH_to_A1_Q2": "After A1_Q1_HIGH records signal, advance to A1_Q2",
+    "A1_Q1_LOW_to_A1_Q2": "After A1_Q1_LOW records signal, advance to A1_Q2",
+    "signal_recording": "Each option with a 'signal' field increments the corresponding axis tally when selected",
+    "dominant_resolution": "At each axis's decision node, dominant = whichever pole has higher tally. Ties resolve to 'mixed'.",
+    "interpolation": "Any {placeholder} in text is replaced with the stored answer or state value at render time"
+  }
+}
